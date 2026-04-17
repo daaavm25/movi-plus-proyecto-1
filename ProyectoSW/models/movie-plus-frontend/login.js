@@ -1,4 +1,4 @@
-const API = "http://localhost:8000";
+const API = `${window.location.protocol}//${window.location.host}`;
 
 const STORAGE_KEYS = {
 	authToken: "movieplus:token",
@@ -65,7 +65,12 @@ function hydrateSession() {
 function setLampState(isOn) {
 	state.isLampOn = Boolean(isOn);
 	elements.body.setAttribute("data-on", state.isLampOn ? "1" : "0");
+	elements.body.classList.add("is-transitioning");
+	window.setTimeout(() => {
+		elements.body.classList.remove("is-transitioning");
+	}, 280);
 	elements.authCard.classList.toggle("is-visible", state.isLampOn);
+	updateLampHint();
 }
 
 function toggleLamp() {
@@ -93,8 +98,19 @@ function setActiveTab(tab) {
 	elements.registerForm.hidden = state.activeTab !== "register";
 	elements.loggedPanel.hidden = true;
 	elements.authTitle.textContent = state.activeTab === "login" ? "Welcome" : "Create Account";
-	elements.authHint.textContent = "Enciende la lampara para mostrar el formulario.";
+	updateLampHint();
 	hideError();
+}
+
+function updateLampHint() {
+	if (!state.isLampOn) {
+		elements.authHint.textContent = "Enciende la lampara para revelar el acceso premium.";
+		return;
+	}
+
+	elements.authHint.textContent = state.activeTab === "login"
+		? "La luz esta encendida. Ingresa y vuelve al catalogo."
+		: "La luz esta encendida. Crea tu cuenta para continuar.";
 }
 
 function renderAuthView() {
